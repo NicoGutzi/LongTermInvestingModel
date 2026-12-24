@@ -13,6 +13,15 @@ method or the setup. Do not rewrite old entries; add a new one that replaces the
 | Results in EUR as well | Data currency first, EUR later | Milestone 6 |
 | Exact training hardware | Check GPU model and memory on the training PC | Milestone 0 |
 
+## 2026-12-24: Technical setup
+
+| Topic | Decision | Reason |
+|---|---|---|
+| PyTorch | CPU build on the laptop, CUDA build of the same version on the training PC | The CUDA build is several GB larger and useless without an NVIDIA GPU |
+| Dependencies | Every version fixed in `requirements.txt`, generated from `requirements.in` | Unpinned packages had already broken the project: SQLAlchemy 2.1 changed its default PostgreSQL driver |
+| Source code | Mounted into the container | No rebuild after code changes, trained models stay on the computer |
+| Tests | Unit tests run without a database, database checks are separate | Fast feedback on the laptop |
+
 ## 2026-12-24: Holdout period
 
 | Topic | Decision | Reason |

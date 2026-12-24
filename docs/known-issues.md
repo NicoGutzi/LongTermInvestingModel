@@ -1,7 +1,7 @@
 # Known issues
 
-Found by reading the code on 2026-12-24. Nothing has been executed yet, so confirm each issue with
-a test before fixing it. Remove an entry in the branch that fixes it.
+Found by reading the code on 2026-12-24. Unless noted under "Tests", confirm an issue with
+a test before fixing it. Remove an entry in the branch that fixes it. Numbers are never reused.
 
 ## Results are not trustworthy
 
@@ -32,18 +32,18 @@ Problems with the sources themselves are listed in [data-sources.md](data-source
 
 | # | Issue | Where |
 |---|---|---|
-| 14 | The GPU is not passed to the container. `device="cuda"` then falls back to CPU silently. | `docker-compose.yml` |
-| 15 | Most dependencies are not pinned, so a new build can behave differently. `gym` is no longer maintained; its successor is `gymnasium`. | `requirements.txt` |
-| 16 | There is no `.dockerignore`, so `.env` ends up in the image. | `docker/Dockerfile` |
-| 17 | Services do not wait until the database is ready. | `docker-compose.yml` |
-| 18 | Trained models are saved inside the container and are lost. | Training scripts, `docker-compose.yml` |
+| 15 | `gym` is no longer maintained; its successor is `gymnasium`. It works today only through the `shimmy` adapter. | `requirements.in`, environments |
 | 19 | Random seeds are not set, so runs cannot be repeated. | Training scripts |
 | 20 | The number of features is fixed at 22 in the multi-asset environment. | `multi_asset_trading_env.py` |
 
 ## Tests
 
-All current tests need a filled database. There are no tests for trading logic, costs or
-evaluation. These are expected to fail even with correct code:
+Unit tests in `tests/unit` run without a database. Issues 1, 4 and 5 are confirmed there by tests
+marked `xfail`; such a test starts to fail as soon as its issue is fixed, as a reminder to remove
+the marker.
+
+The checks in `tests/integration` need a filled database. These are expected to fail even with
+correct code:
 
 - `test_macro_indicator_monthly` expects monthly US inflation, but the series is yearly.
 - `test_macro_indicator_value_ranges` rejects negative inflation and interest rates, which have

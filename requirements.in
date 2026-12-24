@@ -1,0 +1,18 @@
+# Direct dependencies. Do not edit requirements.txt by hand, see docs/setup.md.
+# PyTorch is installed in docker/Dockerfile.
+alembic
+debugpy
+gym
+matplotlib
+numpy
+pandas
+psycopg2-binary
+pytest
+python-dateutil
+python-dotenv
+pyyaml
+requests
+shimmy>=2.0
+SQLAlchemy
+stable_baselines3
+yfinance

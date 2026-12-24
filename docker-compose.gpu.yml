@@ -1,0 +1,23 @@
+# Training PC only. Activate it by adding this line to .env on that machine:
+# COMPOSE_FILE=docker-compose.yml;docker-compose.gpu.yml
+
+x-gpu: &gpu
+  image: investing-model:gpu
+  build:
+    args:
+      TORCH_INDEX_URL: https://download.pytorch.org/whl/cu126
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: 1
+            capabilities: [gpu]
+
+services:
+  training: *gpu
+  training_debug: *gpu
+  tests: *gpu
+  data_ingest: *gpu
+  data_checks: *gpu
+  alembic: *gpu

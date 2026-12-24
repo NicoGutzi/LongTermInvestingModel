@@ -7,11 +7,12 @@ refer to [known-issues.md](known-issues.md).
 
 ## Milestone 0: The project runs
 
-- [ ] Docker works on the laptop and the training PC
-- [ ] Pinned dependencies, `.dockerignore`, database health check (15, 16, 17)
-- [ ] Source code mounted for development, models saved outside the container (18)
-- [ ] GPU override file for the training PC (14)
-- [ ] Unit tests that need no database
+- [x] Docker works on the laptop
+- [ ] Docker works on the training PC, including the GPU (`docker-compose.gpu.yml` is prepared)
+- [ ] First full data download with a FRED key
+- [x] Pinned dependencies, `.dockerignore`, database health check
+- [x] Source code mounted for development, models saved outside the container
+- [x] Unit tests that need no database
 
 **Done when** tests pass on the laptop and `torch.cuda.is_available()` is true on the training PC.
 

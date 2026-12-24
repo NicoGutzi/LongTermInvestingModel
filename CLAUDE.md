@@ -51,16 +51,18 @@ Stable-Baselines3 falls back to CPU silently when CUDA is missing, so check the 
 Everything runs in Docker, from the repository root, in PowerShell:
 
 ```powershell
-docker compose build
-docker compose up -d db pgadmin
+docker compose build tests             # after changing requirements.txt or the Dockerfile
+docker compose run --rm tests          # unit tests, no database or .env needed
+docker compose up -d                   # PostgreSQL and pgAdmin only
 docker compose run --rm data_ingest
-docker compose run --rm training pytest -q
-docker compose run --rm training python scripts/single_asset_trading_model.py
+docker compose run --rm data_checks    # checks a filled database
+docker compose run --rm training       # training PC only
 ```
 
-- Source code and `.env` are copied into the image. Rebuild after every change to either.
-- Plain `docker compose up` also starts `training`, which waits for a debugger on port 5678.
-- The current tests need a filled database, and some are expected to fail. See
+- The project folder is mounted into the container. Code changes need no rebuild.
+- Add packages to `requirements.in`, then regenerate `requirements.txt` as described in
+  `docs/setup.md`. Never edit `requirements.txt` by hand.
+- Tests marked `xfail` document known issues. When you fix one, remove the marker and the entry in
   `docs/known-issues.md`.
 
 ## Code conventions
@@ -73,7 +75,7 @@ docker compose run --rm training python scripts/single_asset_trading_model.py
   (SQLAlchemy tables, not ML models) and `src/utils`. `src/features` and
   `src/data_handling/clean_data.py` are leftovers and do not run.
 - Every bug fix in environments, costs or evaluation needs a unit test with hand-calculated
-  numbers that runs without a database.
+  numbers in `tests/unit`, which runs without a database.
 
 ## Git workflow
 

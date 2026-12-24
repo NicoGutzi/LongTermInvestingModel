@@ -73,7 +73,7 @@ def initialize_model_asset(
         dummy_env = DummyVecEnv([lambda: SingleAssetTradingEnv(
             data=data, initial_cash=initial_cash, 
             buy_cost_fixed=buy_cost_fixed, sell_cost_fixed=sell_cost_fixed)])
-    return PPO("MlpPolicy", dummy_env, device="cuda", verbose=1)
+    return PPO("MlpPolicy", dummy_env, device="auto", verbose=1)
 
 def train_on_window_asset(model: PPO, env: DummyVecEnv, total_timesteps: int) -> None:
     """

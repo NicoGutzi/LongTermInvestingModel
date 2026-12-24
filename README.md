@@ -39,10 +39,11 @@ You need Docker and a free [FRED API key](https://fred.stlouisfed.org/docs/api/a
 git clone https://github.com/NicoGutzi/LongTermInvestingModel.git
 cd LongTermInvestingModel
 Copy-Item .env.example .env   # then fill in the values
-docker compose build
-docker compose up -d db pgadmin
+docker compose build tests
+docker compose run --rm tests
+docker compose up -d
 docker compose run --rm data_ingest
-docker compose run --rm training python scripts/single_asset_trading_model.py
+docker compose run --rm training
 ```
 
 Details, GPU use and debugging: [setup guide](docs/setup.md).

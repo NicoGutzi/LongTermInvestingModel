@@ -37,7 +37,8 @@ FRED ──────────┘                                 │
 | `src/trading_model/methods/method_reinforcement_traning.py` | Single-asset training loop (typo in the file name) |
 | `src/trading_model/methods/method_helper.py` | Random windows, environment and model creation |
 | `src/evaluation/buy_and_hold_evaluation.py` | Buy-and-hold profit |
-| `tests/` | Data checks against a filled database |
+| `tests/unit/` | Tests without a database |
+| `tests/integration/` | Data checks against a filled database |
 | `alembic/` | Configured, but without migrations. `database.init_db()` creates the tables. |
 
 Leftovers from an earlier CSV design, which fail on import because of missing constants:
