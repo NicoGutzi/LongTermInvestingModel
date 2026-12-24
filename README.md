@@ -54,6 +54,7 @@ Details, GPU use and debugging: [setup guide](docs/setup.md).
 | [Requirements](docs/requirements.md) | Goal, strategy rules, costs, success criteria |
 | [Evaluation](docs/evaluation.md) | How models are tested fairly |
 | [Data sources](docs/data-sources.md) | Current data, its problems, and candidates |
+| [Literature](docs/literature.md) | Papers behind the method and what follows from them |
 | [Setup](docs/setup.md) | Installation and commands |
 | [Architecture](docs/architecture.md) | How the code works today |
 | [Known issues](docs/known-issues.md) | Errors found so far |

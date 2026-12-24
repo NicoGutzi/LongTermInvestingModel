@@ -58,6 +58,7 @@ Additional conditions, all **Proposed**:
 
 - The median of at least 5 random seeds meets the criterion, not just the best seed.
 - The model also beats the simple baselines in [evaluation.md](evaluation.md).
+- The model passes the stress check for bad decades in [evaluation.md](evaluation.md).
 - Each index is judged separately. MSCI World is the primary one because it has the longest
   history.
 
@@ -89,8 +90,7 @@ The report states that it is a model output and not investment advice.
 
 ## Open questions
 
-1. Confirm the proposed holdout in [evaluation.md](evaluation.md) before the first real training.
-2. Should results also be shown in EUR, since the owner invests from the euro area? (Assumption
+1. Should results also be shown in EUR, since the owner invests from the euro area? (Assumption
    to confirm.)
-3. Which total return source replaces the price-only MSCI World series? See
+2. Which total return source replaces the price-only MSCI World series? See
    [data-sources.md](data-sources.md).

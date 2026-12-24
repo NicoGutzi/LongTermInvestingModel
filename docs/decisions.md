@@ -7,10 +7,18 @@ method or the setup. Do not rewrite old entries; add a new one that replaces the
 
 | Question | Proposal | Needed before |
 |---|---|---|
-| Validation method and holdout | Walk-forward plus a locked holdout 2017 to 2026, see [evaluation.md](evaluation.md) | Milestone 2 |
+| Validation during development | Walk-forward, overfitting check and stress check, see [evaluation.md](evaluation.md) | Milestone 2 |
+| First set of features | About 10, see [data-sources.md](data-sources.md) | Milestone 1 |
 | Total return source for MSCI World | Kenneth French "Developed" from 1990, or a manual MSCI download | Milestone 1 |
 | Results in EUR as well | Data currency first, EUR later | Milestone 6 |
 | Exact training hardware | Check GPU model and memory on the training PC | Milestone 0 |
+
+## 2026-12-24: Holdout period
+
+| Topic | Decision | Reason |
+|---|---|---|
+| Holdout | 2017-01-01 to 2026-12-31 stays locked until the final test | Exactly one unseen 10-year window, matching the goal |
+| Bad decades | The holdout was a relatively good period, so results must also be judged on bad ones | Owner's concern: a much worse decade can follow |
 
 ## 2026-12-24: Project scope and setup
 

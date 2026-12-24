@@ -11,6 +11,7 @@ It is a decision aid. It never places orders.
 | Goal, strategy rules, costs, success criteria | [docs/requirements.md](docs/requirements.md) |
 | Training, splits, metrics, comparing models | [docs/evaluation.md](docs/evaluation.md) |
 | Data sources, features, database | [docs/data-sources.md](docs/data-sources.md) |
+| Choosing a method or feature | [docs/literature.md](docs/literature.md) |
 | Running anything | [docs/setup.md](docs/setup.md) |
 | Existing code | [docs/architecture.md](docs/architecture.md) and [docs/known-issues.md](docs/known-issues.md) |
 | What to do next | [docs/roadmap.md](docs/roadmap.md) |

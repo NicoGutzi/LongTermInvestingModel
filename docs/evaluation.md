@@ -2,9 +2,8 @@
 
 How to find out whether a model really beats buy-and-hold.
 
-**Status: Proposed.** The owner asked for the options to be compared, based on research. This
-page is the recommended starting point. The holdout dates must be confirmed before the first real
-training run and must not change afterwards.
+**Status:** the holdout period is **Decided** and must not change. Everything else on this page is
+**Proposed**, based on the research in [literature.md](literature.md).
 
 ## Why this matters
 
@@ -25,8 +24,13 @@ This gives exactly one unseen 10-year window, matching the goal. The cost is les
 data: about 45 years for MSCI World and 18 for MSCI Europe, but under 14 for the emerging markets
 ETF. Results for emerging markets are therefore weak evidence.
 
-One 10-year window is also just one sample. Always report it together with the results from
-step 2.
+**The holdout alone is not enough.** The owner pointed out that this decade was a relatively good
+one for stocks, and that a much worse one can follow. One window is also just one sample. The final
+verdict therefore always includes the stress check below.
+
+The holdout is not perfectly untouched either: published papers, including some in
+[literature.md](literature.md), already cover part of it. Choosing a method because it worked there
+leaks a little information.
 
 Alternatives considered:
 
@@ -55,6 +59,31 @@ results instead of a single path, and an estimate of the **probability of backte
 
 It trains on data from after the test block, so it checks robustness and does not simulate real use.
 
+### 4. Stress check for bad decades
+
+Bad decades exist in the development data. Rolling 10-year windows up to the end of 2016, using
+monthly closing prices without dividends:
+
+| Index | Windows with a loss | Worst window | Largest fall |
+|---|---|---|---|
+| MSCI World | 26 of 420 | −35 % (1999-02 to 2009-02) | −55 % (2007-10 to 2009-02) |
+| MSCI Europe | 52 of 97 | −42 % (1999-03 to 2009-03) | −57 % (2000-08 to 2009-02) |
+| Emerging Markets (`EEM`) | 5 of 45 | −9 % (2006-01 to 2016-01) | −62 % (2007-10 to 2009-02) |
+
+The windows overlap, so these are not independent samples.
+
+Report the out-of-sample walk-forward results separately for:
+
+- the falls of 1987, 1990, 2000 to 2002 and 2007 to 2009, as far as the index has data,
+- every rolling 10-year window in which buy-and-hold lost money,
+- strong rising markets, where a cautious model falls behind.
+
+Proposed rule: a model that meets the goal in the holdout but has a larger maximum drawdown than
+buy-and-hold in the 2000 to 2002 or 2007 to 2009 falls does **not** count as a success.
+
+As an additional check, build artificial 10-year histories by reshuffling blocks of real weeks
+(*block bootstrap*) from the development data and report how often the model beats buy-and-hold.
+
 ### Leakage rules
 
 - **Purge**: drop training samples whose target or feature window overlaps the test block.
@@ -70,7 +99,10 @@ Every model is compared with all of these, using the same costs:
 2. Constant mix with the same average investment level as the model. This shows whether the model
    times the market or simply holds less risk.
 3. 200-day moving average: invested above, cash below
-4. From milestone 3: a simple supervised model, such as logistic regression
+4. Volatility-timed momentum: more invested after good returns and in calm markets. Nagel (2025)
+   shows that a seemingly complex model can be no more than this in disguise.
+5. From milestone 3: a simple supervised model, such as logistic regression, and a regime model
+   such as the statistical jump model of Shu et al. (2024)
 
 PPO (the reinforcement learning method) must beat the simple methods, not only buy-and-hold.
 
@@ -82,13 +114,6 @@ PPO (the reinforcement learning method) must beat the simple methods, not only b
 - Results per walk-forward block, not only the total
 - How many variants were tried before this one
 
-## Research behind this
+- Stress check results, not only the average
 
-| Source | Relevant point | How it was checked |
-|---|---|---|
-| [Arian, Norouzi and Seco (2024)](https://doi.org/10.1016/j.knosys.2024.112477), *Knowledge-Based Systems* | In a synthetic setting, combinatorial purged cross-validation gave a lower probability of overfitting than walk-forward. | Secondary summaries only |
-| [Gort et al. (2022)](https://arxiv.org/abs/2209.05559) | Tests reinforcement learning agents for overfitting and rejects those above a 10 % probability. Less overfitted agents did better in the test period. | Abstract and parts of the text. Limits: 10 cryptocurrencies, 5-minute data, about 2 months of testing. |
-| López de Prado (2018), *Advances in Financial Machine Learning* | Origin of purging, embargo and combinatorial purged cross-validation | Cited in the sources above, book not read |
-
-Both settings differ from ours, which is weekly decisions on a stock index over 10 years. The
-papers support the method, not an expected result. Read the first paper in full before implementing step 3.
+The research behind this protocol is listed in [literature.md](literature.md).

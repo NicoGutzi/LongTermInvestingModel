@@ -15,12 +15,18 @@ was written, the laptop had no Docker. Correct this page after the first run.
 1. In PowerShell **as administrator**, then restart Windows:
 
    ```powershell
-   wsl --install
+   wsl --install --no-distribution
    ```
 
-2. Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with
-   the WSL 2 backend.
-3. Check it:
+2. Install Docker Desktop, or use the
+   [installer](https://docs.docker.com/desktop/setup/install/windows-install/). Keep the WSL 2
+   backend selected:
+
+   ```powershell
+   winget install --id Docker.DockerDesktop -e
+   ```
+
+3. Start Docker Desktop once and wait until it is running. Then check it in a new terminal:
 
    ```powershell
    docker compose version

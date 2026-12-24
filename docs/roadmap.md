@@ -29,8 +29,10 @@ refer to [known-issues.md](known-issues.md).
 
 - [ ] Weekly environment with five position levels, costs and interest on cash (4)
 - [ ] Metrics and walk-forward validation from [evaluation.md](evaluation.md) (2, 3)
-- [ ] Baselines: buy-and-hold, constant mix, 200-day average
-- [ ] Holdout confirmed by the owner and blocked in the code
+- [ ] Baselines: buy-and-hold, constant mix, 200-day average, volatility-timed momentum
+- [ ] Stress check for bad decades
+- [x] Holdout confirmed by the owner
+- [ ] Holdout blocked in the code
 
 **Done when** hand-calculated examples match, and an "always 100 %" strategy gives exactly the
 buy-and-hold result.
@@ -38,7 +40,8 @@ buy-and-hold result.
 ## Milestone 3: Simple ML
 
 - [ ] Features scaled inside each training fold (5, 8, 9)
-- [ ] Logistic regression, then one tree-based model
+- [ ] Logistic regression, then one tree-based model and the statistical jump model
+      ([literature.md](literature.md))
 - [ ] Experiment log with seeds and number of variants (19)
 
 **Done when** there is a clear answer on whether simple ML beats the baselines out of sample.
