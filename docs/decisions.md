@@ -1,0 +1,32 @@
+# Decision log
+
+Newest entries first. Add an entry when the owner decides something that affects the goal, the
+method or the setup. Do not rewrite old entries; add a new one that replaces them.
+
+## Open
+
+| Question | Proposal | Needed before |
+|---|---|---|
+| Validation method and holdout | Walk-forward plus a locked holdout 2017 to 2026, see [evaluation.md](evaluation.md) | Milestone 2 |
+| Total return source for MSCI World | Kenneth French "Developed" from 1990, or a manual MSCI download | Milestone 1 |
+| Results in EUR as well | Data currency first, EUR later | Milestone 6 |
+| Exact training hardware | Check GPU model and memory on the training PC | Milestone 0 |
+
+## 2026-12-24: Project scope and setup
+
+| Topic | Decision | Reason |
+|---|---|---|
+| Purpose | Signals as decision support, no automated trading | Owner's goal |
+| Success | Two levels: better Sharpe ratio first, then also more wealth without a larger drawdown | It is uncertain whether the full goal is reachable |
+| Scope | One model per index | Easier to understand and test |
+| Frequency | Weekly | Middle ground between noise and reaction time |
+| Positions | 0, 25, 50, 75, 100 %, rest in cash | Easy to follow as a recommendation |
+| Costs | 1 per order plus about 0.1 % spread, interest on cash, no taxes at first | Realistic without too much complexity |
+| Methods | Simple baselines and classic ML before PPO | Shows whether complexity pays off |
+| Data | Free sources only, API keys are fine | Budget |
+| Storage | Keep PostgreSQL | Owner's choice |
+| Environment | Docker on both machines | One setup everywhere, fits PostgreSQL |
+| Machines | Laptop for code and small tests, training on a separate PC with an NVIDIA GPU | The laptop is too weak |
+| Output | Weekly report as a file | Simple and sufficient |
+| Language | Repository in English | Consistent with the existing code |
+| Git | Branches and pull requests, merged by the owner | The owner reviews every change |
