@@ -172,6 +172,7 @@ cython_debug/
 
 # Claude Code: personal, machine-specific settings
 .claude/settings.local.json
+.claude/worktrees/
 CLAUDE.local.md
 
 # Generated output. Never ignore a bare "models/": src/models/ is source code.
