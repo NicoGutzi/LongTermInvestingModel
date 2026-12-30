@@ -3,14 +3,18 @@
 The project runs in Docker on both machines.
 
 Tested on the laptop on 2026-12-24: build, unit tests, database, price download and a very short
-training run. Not tested yet: the FRED download (needs an API key) and everything on the training PC.
+training run. Tested on the training PC on 2026-12-30: CPU and GPU build, GPU access and unit tests.
+Not tested yet: the FRED download (needs an API key) and a full training run.
 
 | Machine | Role | Extra requirement |
 |---|---|---|
 | Laptop: Windows 11, 13 GB RAM, no NVIDIA GPU | Code, unit tests, tiny smoke runs | None |
-| Training PC: NVIDIA GPU, probably RTX 4070 | Data ingestion, real training | Current NVIDIA driver |
+| Training PC: Linux, 30 GB RAM, RTX 4070 SUPER (12 GB) | Data ingestion, real training | NVIDIA driver and [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) |
 
 ## 1. Install Docker (once per machine)
+
+The steps below are for Windows. On Linux, install Docker Engine with the Compose plugin. All
+`docker compose` commands in this guide are the same on both systems.
 
 1. In PowerShell **as administrator**, then restart Windows:
 
@@ -54,8 +58,10 @@ cd LongTermInvestingModel
 Copy-Item .env.example .env
 ```
 
+On Linux, use `cp .env.example .env` instead.
+
 Fill in `.env`. You need a free [FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html).
-On the training PC, also activate the `COMPOSE_FILE` line at the end of `.env`.
+On the training PC, also activate the two `COMPOSE_…` lines at the end of `.env`.
 
 ## 3. Build and test
 
@@ -129,8 +135,8 @@ docker run --rm -v "${PWD}:/app" -w /app python:3.11-slim bash docker/lock-requi
 ## GPU on the training PC
 
 `docker-compose.gpu.yml` selects the CUDA build of PyTorch and passes the GPU to the container. It is
-activated by the `COMPOSE_FILE` line in `.env`, after which all commands stay the same. **Not tested
-yet**, because the laptop has no NVIDIA GPU. Check it with:
+activated by the two `COMPOSE_…` lines in `.env`, after which all commands stay the same. Check it
+with:
 
 ```powershell
 docker compose run --rm training python -c "import torch; print(torch.cuda.is_available())"
@@ -139,4 +145,5 @@ docker compose run --rm training python -c "import torch; print(torch.cuda.is_av
 This must print `True`. Otherwise training runs on the CPU, and Stable-Baselines3 only mentions it in
 its first log line (`Using cpu device`).
 
-The networks in this project are small, so the GPU may not be faster than the CPU. Measure both.
+The networks in this project are small, so the GPU may not be faster than the CPU. Stable-Baselines3
+itself warns that PPO without image input usually runs better on the CPU. Measure both.

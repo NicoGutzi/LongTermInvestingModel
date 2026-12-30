@@ -35,6 +35,7 @@ Problems with the sources themselves are listed in [data-sources.md](data-source
 | 15 | `gym` is no longer maintained; its successor is `gymnasium`. It works today only through the `shimmy` adapter. | `requirements.in`, environments |
 | 19 | Random seeds are not set, so runs cannot be repeated. | Training scripts |
 | 20 | The number of features is fixed at 22 in the multi-asset environment. | `multi_asset_trading_env.py` |
+| 21 | On Linux the containers run as root, so files they write to the project folder (models, caches) belong to root. | `docker-compose.yml` |
 
 ## Tests
 

@@ -8,7 +8,7 @@ refer to [known-issues.md](known-issues.md).
 ## Milestone 0: The project runs
 
 - [x] Docker works on the laptop
-- [ ] Docker works on the training PC, including the GPU (`docker-compose.gpu.yml` is prepared)
+- [x] Docker works on the training PC, including the GPU
 - [ ] First full data download with a FRED key
 - [x] Pinned dependencies, `.dockerignore`, database health check
 - [x] Source code mounted for development, models saved outside the container

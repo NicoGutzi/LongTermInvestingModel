@@ -1,5 +1,6 @@
-# Training PC only. Activate it by adding this line to .env on that machine:
-# COMPOSE_FILE=docker-compose.yml;docker-compose.gpu.yml
+# Training PC only. Activate it by adding these lines to .env on that machine:
+# COMPOSE_PATH_SEPARATOR=:
+# COMPOSE_FILE=docker-compose.yml:docker-compose.gpu.yml
 
 x-gpu: &gpu
   image: investing-model:gpu

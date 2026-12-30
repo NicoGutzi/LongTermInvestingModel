@@ -41,16 +41,18 @@ the target and the code describes today. Say which one you mean.
 ## Machines
 
 - **Laptop** (Windows 11, 13 GB RAM, no NVIDIA GPU): write code, unit tests, tiny smoke runs.
-- **Training PC** (NVIDIA GPU, probably RTX 4070, unverified): all real training.
+- **Training PC** (Linux, 30 GB RAM, RTX 4070 SUPER with 12 GB): all real training.
 
-Do not start long training on the laptop. Give the owner the command for the training PC.
+Check which machine you are on before you train. Do not start long training on the laptop; give the
+owner the command for the training PC.
 Stable-Baselines3 falls back to CPU silently when CUDA is missing, so check the logged device.
 
 ## Commands
 
-Everything runs in Docker, from the repository root, in PowerShell:
+Everything runs in Docker, from the repository root. The commands are the same in PowerShell and
+Bash:
 
-```powershell
+```bash
 docker compose build tests             # after changing requirements.txt or the Dockerfile
 docker compose run --rm tests          # unit tests, no database or .env needed
 docker compose up -d                   # PostgreSQL and pgAdmin only

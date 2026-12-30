@@ -11,7 +11,6 @@ method or the setup. Do not rewrite old entries; add a new one that replaces the
 | First set of features | About 10, see [data-sources.md](data-sources.md) | Milestone 1 |
 | Total return source for MSCI World | Kenneth French "Developed" from 1990, or a manual MSCI download | Milestone 1 |
 | Results in EUR as well | Data currency first, EUR later | Milestone 6 |
-| Exact training hardware | Check GPU model and memory on the training PC | Milestone 0 |
 
 ## 2026-12-24: Technical setup
 
