@@ -1,126 +1,71 @@
 # LongTermInvestingModel
 
-### General goal and motivation
-The general goal is to start playing around with learning methods and algorithms while aiming at a "simple" target: Beating a buy and hold strategy in a 10 year timeframe using learning methods. I want to understerstand how to train and use a model to achieve a clear goal. While doing this, I will try out different methods until I am happy with the result. 
+A learning project with one clear question: **can a machine learning model beat buy-and-hold on a
+stock index over 10 years, after costs and with risk considered?**
 
-### Repo description
-This repository is dedicated to training a long-term investing model that leverages historical price data and economic indicators. The primary focus is on modeling indices rather than individual stocks. By integrating data from multiple sources and applying both unsupervised and reinforcement learning techniques, the model aims to identify market trends and make informed trading decisions that can outperform traditional buy-and-hold strategies.
+The model gives a weekly recommendation for how much to invest in an index and how much to keep in
+cash. It is a decision aid and never trades by itself.
 
-## Table of Contents
+> **Status: early development.** The pipeline from data to training exists, but the evaluation has
+> known errors and there are no valid results yet. See [known issues](docs/known-issues.md) and the
+> [roadmap](docs/roadmap.md).
 
-- [Overview](#overview)
-- [Data Sources](#data-sources)
-- [Workflow](#workflow)
-- [Data Preprocessing](#data-preprocessing)
-- [Modeling Approach](#modeling-approach)
-- [Future Improvements](#future-improvements)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Debugging](#debugging)
-- [Planned Enhancements](#planned-enhancements)
-- [Future Improvements](#future-improvements)
+## Goal
 
+| Level | Compared with buy-and-hold, on unseen data |
+|---|---|
+| Minimum | Better return per unit of risk (Sharpe ratio) |
+| Main | Also more final wealth, without a larger maximum drawdown |
 
-## Overview
+Indices: MSCI World, Emerging Markets and MSCI Europe, with one model each. The full rules are in
+the [requirements](docs/requirements.md).
 
-This project trains an investing model using a combination of:
-- **Historical price data**: Fetched from Yahoo Finance.
-- **Economic indicators**: Includes interest rates, inflation rates, and unemployment rates from multiple regions (USA, EU, Japan, China, Brazil, India) obtained from the Federal Reserve Economic Data (FRED).
+## How it works
 
-The system is designed to automatically handle multiple indices and indicators, enabling robust analysis across diverse market conditions.
+1. **Collect**: prices from Yahoo Finance and economic data from FRED, stored in PostgreSQL.
+2. **Prepare**: align all data to trading days, mark missing values, calculate features.
+3. **Learn**: an autoencoder compresses the features, then a reinforcement learning agent (PPO)
+   learns when to buy and sell.
+4. **Compare**: measure the result against buy-and-hold.
 
-## Data Sources
+Simple rules and classic ML models will be added as baselines before the reinforcement learning
+part is developed further.
 
-- **Price Data**: Sourced from Yahoo Finance, focusing on major indices.
-- **Economic Indicators**: Retrieved from FRED, covering:
-  - Interest Rates
-  - Inflation Rates
-  - Unemployment Rates
-- **Flags**: Special columns (e.g., `inflation_rate_CN_flag`) indicate data integrity, helping the model account for missing or incomplete indicator data.
+## Quick start
 
-## Workflow
+You need Docker and a free [FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html).
 
-The project follows these key steps:
+```powershell
+git clone https://github.com/NicoGutzi/LongTermInvestingModel.git
+cd LongTermInvestingModel
+Copy-Item .env.example .env   # then fill in the values
+docker compose build tests
+docker compose run --rm tests
+docker compose up -d
+docker compose run --rm data_ingest
+docker compose run --rm training
+```
 
-1. **Data Request**: Fetch historical price data and economic indicators.
-2. **Data Storage**: Save the retrieved data into a local PostgreSQL database (managed via pgAdmin).
-3. **Data Loading**: Extract data from the database using SQL queries.
-4. **Data Preprocessing**:
-   - **Alignment**: Convert monthly indicator data to daily frequency by forward-filling the latest available value.
-   - **Missing Values**: Use flag indicators to mark and manage incomplete data.
-   - **Normalization**: Address mixed units (e.g., raw prices vs. percentage rates) to improve model performance.
-5. **Model Training**: 
-   - Train an unsupervised learning model to recognize market trends.
-   - Integrate these trends into a reinforcement learning model to generate trading signals.
+Details, GPU use and debugging: [setup guide](docs/setup.md).
 
-## Data Preprocessing
+## Documentation
 
-- **Timeframe Alignment**: Since price data is daily and some economic indicators are monthly, the monthly data is forward-filled to match the daily time series.
-- **Handling Missing Data**: Flag indicators are added to denote missing values, ensuring the model is aware of data integrity issues.
-- **Normalization**: Due to mixed units (prices vs. percentage rates), data normalization is essential for effective learning.
+| Document | Contents |
+|---|---|
+| [Requirements](docs/requirements.md) | Goal, strategy rules, costs, success criteria |
+| [Evaluation](docs/evaluation.md) | How models are tested fairly |
+| [Data sources](docs/data-sources.md) | Current data, its problems, and candidates |
+| [Literature](docs/literature.md) | Papers behind the method and what follows from them |
+| [Setup](docs/setup.md) | Installation and commands |
+| [Architecture](docs/architecture.md) | How the code works today |
+| [Known issues](docs/known-issues.md) | Errors found so far |
+| [Roadmap](docs/roadmap.md) | Milestones |
+| [Decisions](docs/decisions.md) | What was decided and why |
+| [CLAUDE.md](CLAUDE.md) | Instructions for Claude Code |
 
-## Modeling Approach
+## Disclaimer
 
-### Unsupervised Learning
-- **Objective**: Recognize and cluster market trends by extracting latent representations from historical data.
-- **Techniques**: 
-   TODO
+This is a personal learning project and not investment advice.
 
-### Reinforcement Learning
-- **Objective**: Utilize the trends and latent representations from the unsupervised model as inputs for decision-making.
-- **Approach**: Train an RL agent (e.g., using PPO) on a custom `gym.Env` to optimize trading strategies over long-term horizons.
-- **Reward Structure**: Designed to encourage long-term profitability while managing risks and transaction costs.
-
-## Future Improvements
-
-- **Market Trend Identification**: Enhance unsupervised learning methods to better detect market regimes and integrate these insights into the RL model.
-- **Automated Pipelines**: Develop robust data and model training pipelines for seamless automation.
-- **Data Normalization**: Further refine normalization strategies to account for mixed units and improve learning efficiency.
-- **Performance Benchmarking**: Compare model performance against a traditional buy-and-hold strategy.
-- **Advanced Architectures**: Experiment with recurrent or transformer-based policy networks for improved long-term memory and sequence processing.
-
-## Installation
-This project uses **Docker Compose** to build and run all required services. Follow these steps to set up your environment:
-
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/yourusername/LongTermInvestingModel.git
-   cd LongTermInvestingModel
-
-2. **Setup the .env file**
-3. **Build the docker file**:
-    ```bash
-   docker compose up --build
-
-
-
-
-## Usage
-
-- **Data Acquisition**: Run the data fetching scripts to download historical price data and economic indicators.
-- **Data Storage**: Data is automatically saved into your local PostgreSQL database.
-- **Preprocessing**: Execute the preprocessing scripts to align, normalize, and flag the data.
-- **Model Training**: Train both the unsupervised and reinforcement learning models by running the appropriate training scripts.
-- **Evaluation**: Analyze model performance and compare results against a buy-and-hold strategy.
-
-## Debugging
-
-For debugging purposes, the project uses **debugpy**. This is especially useful during model training to inspect intermediate results and verify that the training process is proceeding as expected.
-
-- **Starting Debugging**: Configure your IDE (e.g., VSCode) to attach to the running Docker container where the training script is executing.
-- **Breakpoints and Inspection**: Set breakpoints in your training code to inspect variables, monitor data transformations, and evaluate model performance metrics in real time.
-
-## Planned Enhancements
-
-- **Unsupervised Learning Integration**: Fully implement and integrate unsupervised learning methods to automatically identify market trends and regimes.
-- **Automated Pipelines**: Develop robust pipelines to automate the end-to-end process—from data fetching and preprocessing to model training and evaluation.
-- **Advanced Data Normalization**: Improve normalization techniques to better manage mixed units and enhance learning efficiency.
-- **Strategy Optimization**: Enhance the reinforcement learning model to consistently outperform a buy-and-hold strategy.
-- **Enhanced Architectures**: Explore advanced architectures such as recurrent or transformer-based policy networks for improved long-term memory and sequence processing.
-- **Result Visualizing**: Visualize the results using matplotlib. 
-
-## Future Improvements
-
-- **Market Trend Identification**: Further refine the unsupervised learning techniques to detect market regimes with higher precision.
-- **Performance Benchmarking**: Continuously benchmark model performance against traditional investment strategies.
-- **User Interface**: Develop a dashboard for real-time monitoring and visualization of model predictions and performance.
+This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of
+St. Louis.

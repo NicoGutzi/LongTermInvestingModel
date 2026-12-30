@@ -74,7 +74,7 @@ def initialize_model(
     else:
         dummy_env = DummyVecEnv([lambda: MultiAssetTradingEnv(
             data_dict=data_dict, initial_cash=initial_cash, buy_cost_fixed=buy_cost_fixed, sell_cost_fixed=sell_cost_fixed)])
-    return PPO("MlpPolicy", dummy_env, device="cuda", verbose=1)
+    return PPO("MlpPolicy", dummy_env, device="auto", verbose=1)
 
 def train_on_window(model: PPO, train_env: DummyVecEnv, total_timesteps: int) -> None:
     """Update the model by training on the given window."""

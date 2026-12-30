@@ -169,3 +169,12 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Claude Code: personal, machine-specific settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Generated output. Never ignore a bare "models/": src/models/ is source code.
+/models/
+/src/trading_model/models/
+/reports/

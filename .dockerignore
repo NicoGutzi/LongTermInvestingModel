@@ -1,0 +1,14 @@
+# Secrets must never end up in an image
+.env
+.env.*
+!.env.example
+
+.git
+.claude
+.vscode
+**/__pycache__
+.pytest_cache
+docs
+models
+src/trading_model/models
+reports

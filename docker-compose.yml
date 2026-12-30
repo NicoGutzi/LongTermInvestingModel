@@ -1,104 +1,96 @@
-x-build: &python_build
-  context: .
-  dockerfile: docker/Dockerfile
+# "docker compose up -d" starts only the database and pgAdmin.
+# Everything else is started on demand: docker compose run --rm <service>
+
+x-app: &app
+  build: &app-build
+    context: .
+    dockerfile: docker/Dockerfile
+  image: investing-model:cpu
+  working_dir: /app
+  # The source code is mounted, so code changes need no rebuild.
+  volumes:
+    - .:/app
+  environment: &app-env
+    PYTHONPATH: /app
+    # Inside the Docker network PostgreSQL always listens on 5432. The driver is named because
+    # SQLAlchemy 2.1 no longer uses psycopg2 by default.
+    DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-investing}:${POSTGRES_PASSWORD:-}@db:5432/${POSTGRES_DB:-investing}
+    FRED_API_KEY: ${FRED_API_KEY:-}
+
+x-needs-db: &needs-db
+  db:
+    condition: service_healthy
 
 services:
   db:
     image: timescale/timescaledb:latest-pg15
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-investing}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: ${POSTGRES_DB:-investing}
     ports:
-      - "${POSTGRES_PORT}:5432"
+      # Reachable from this computer only
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
-    networks:
-      - investing_network
-    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   pgadmin:
     image: dpage/pgadmin4:latest
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-}
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
-    networks:
-      - investing_network
-    depends_on:
-      - db
-    restart: unless-stopped
-
-  alembic:
-    build: *python_build
-    image: myapp:latest
-    working_dir: /app
-    environment:
-      - DATABASE_URL=${DATABASE_URL}
-      - PYTHONPATH=/app
-    command: sh -c "python -m alembic upgrade head"
-    depends_on:
-      - db
-    networks:
-      - investing_network
+    depends_on: *needs-db
 
   data_ingest:
-    build: *python_build
-    image: myapp:latest
-    working_dir: /app
-    environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
-      - PYTHONPATH=/app
-    # ports:
-    #   - "5678:5678"
-    # command: sh -c "python -m debugpy --listen 0.0.0.0:5678 --wait-for-client scripts/data_ingest.py"
+    <<: *app
+    profiles: [tools]
     command: python scripts/data_ingest.py
-    depends_on:
-      - db
-      - alembic
-    networks:
-      - investing_network
-
-  # tests:
-  #   build: *python_build
-  #   image: myapp:latest
-  #   working_dir: /app
-  #   environment:
-  #     - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
-  #     - PYTHONPATH=/app
-  #   command: pytest --maxfail=3 --disable-warnings -q
-  #   depends_on:
-  #     - db
-  #     - alembic
-  #   networks:
-  #     - investing_network
+    depends_on: *needs-db
 
   training:
-    build: *python_build
-    image: myapp:latest
-    working_dir: /app
-    environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
-      - PYTHONPATH=/app
-    # command: python scripts/model_training.py
-    ports:
-      - "5678:5678"
-    command: sh -c "python -m debugpy --listen 0.0.0.0:5678 --wait-for-client scripts/single_asset_trading_model.py"
-    depends_on:
-      - db
-      - alembic
-    networks:
-      - investing_network
+    <<: *app
+    profiles: [tools]
+    command: python scripts/single_asset_trading_model.py
+    depends_on: *needs-db
 
-networks:
-  investing_network:
-    driver: bridge
+  # Waits for a debugger on port 5678 before it starts the training
+  training_debug:
+    <<: *app
+    profiles: [tools]
+    command: python -m debugpy --listen 0.0.0.0:5678 --wait-for-client scripts/single_asset_trading_model.py
+    ports:
+      - "127.0.0.1:5678:5678"
+    depends_on: *needs-db
+
+  # Unit tests, no database needed
+  tests:
+    <<: *app
+    profiles: [tools]
+    command: pytest
+
+  # Checks the contents of a filled database
+  data_checks:
+    <<: *app
+    profiles: [tools]
+    command: pytest tests/integration
+    depends_on: *needs-db
+
+  # Prepared for future migrations. Today database.init_db() creates the tables.
+  alembic:
+    <<: *app
+    profiles: [tools]
+    command: python -m alembic upgrade head
+    depends_on: *needs-db
 
 volumes:
   db_data:
-    driver: local
   pgadmin_data:
-    driver: local
