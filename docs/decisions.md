@@ -12,6 +12,14 @@ method or the setup. Do not rewrite old entries; add a new one that replaces the
 | Total return source for MSCI World | Kenneth French "Developed" from 1990, or a manual MSCI download | Milestone 1 |
 | Results in EUR as well | Data currency first, EUR later | Milestone 6 |
 
+## 2026-12-30: Working with coding agents
+
+| Topic | Decision | Reason |
+|---|---|---|
+| Instructions | `AGENTS.md`, included by `CLAUDE.md` | Claude Code and Codex read the same text |
+| Checks | `tools/verify.sh`, also run on GitHub for every pull request | One command decides whether work is done |
+| Current state | `docs/handoff.md` | The next session or computer can continue without the chat |
+
 ## 2026-12-24: Technical setup
 
 | Topic | Decision | Reason |

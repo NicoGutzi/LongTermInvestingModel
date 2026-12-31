@@ -61,7 +61,7 @@ Details, GPU use and debugging: [setup guide](docs/setup.md).
 | [Known issues](docs/known-issues.md) | Errors found so far |
 | [Roadmap](docs/roadmap.md) | Milestones |
 | [Decisions](docs/decisions.md) | What was decided and why |
-| [CLAUDE.md](CLAUDE.md) | Instructions for Claude Code |
+| [AGENTS.md](AGENTS.md) | Instructions for coding agents |
 
 ## Disclaimer
 
